@@ -4,10 +4,10 @@ linkTitle: "Home"
 type: docs
 cascade:
   type: docs
-description: "A pure-Go, embeddable Julia interpreter, in development: v0.27.0 has M0 (oracle harness), M1 (parser), M2 (lowering) and M3 (runtime) done, julia 1.12.6's real Base and seven stdlibs loaded from a pinned prebuilt image, BLAS through go-blas in place on a typed Float64 store (level 3 included), and a Kernel that runs notebook cells with Go values in and out and resets to its starting state without reloading."
+description: "A pure-Go, embeddable Julia interpreter, in development: v0.28.0 has M0 (oracle harness), M1 (parser), M2 (lowering) and M3 (runtime) done, julia 1.12.6's real Base and seven stdlibs loaded from a pinned prebuilt image, BLAS through go-blas in place on a typed Float64 store (level 3 included), and a Kernel that runs notebook cells with Go values in and out and resets to its starting state without reloading."
 ---
 
-**go-embedded-julia is in development. The current release is [v0.27.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.27.0):
+**go-embedded-julia is in development. The current release is [v0.28.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.28.0):
 the interpreter runs julia 1.12.6's real Base and its seven stdlibs, a VM loads
 them from a prebuilt system image pinned by its SHA-256, and a `Kernel` runs
 notebook cells with the REPL's soft scope, julia's own error texts, budgets,
@@ -32,7 +32,13 @@ SHA-256 and SHA-512 give the published FIPS digests and seeded random states
 differ by seed. Since v0.27.0 a closed VM releases its image: two Base load and
 close cycles leave the heap at 31 to 33 MB (it was 233 to 401 MB), and the five
 Base tests of the repository in one process peak at 2.83 GB instead of about
-7 GB; the Base image is 25,743,549 bytes.** Milestone M3 (the runtime) was
+7 GB. Since v0.28.0 the memory of `Int64`, `Int32` and `Float32` holds typed Go
+slices instead of boxed values: the `Float32` BLAS shims and the LAPACK `ipiv`
+work on them in place, `Kernel.Get` and `Set` of `[]int64` no longer box, and
+`dgetrf` of a 1024 by 1024 matrix through the shim makes 8 allocations more
+than a direct call (788 before); `Int8`, `Int16`, `UInt16`, `UInt32`, `UInt64`
+and `Bool` memories are still boxed. The Base image is 25,819,568 bytes (76,019
+more than v0.27.0's: `Memory` gained fields, so the image format changed).** Milestone M3 (the runtime) was
 completed by [v0.13.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.13.0)
 (2026-11-14); the image is v0.14.0 and the `Kernel` v0.15.0, see [Kernel]({{< relref "kernel" >}}). It follows milestone M0 (the oracle
 harness, against julia 1.12.6), milestone M1 (the parser): a Go port of
@@ -67,7 +73,7 @@ package `interp`, a port of julia 1.12.6's `src/interpreter.c` (v0.6.0 to v0.12.
 `struct` and `abstract type` definitions, methods with `where` clauses, macro
 expansion, `boot.jl`, arrays). The details are in [Architecture]({{< relref "architecture" >}}).
 
-**Known limits of v0.27.0:**
+**Known limits of v0.28.0:**
 
 - `[@async i^2 for i in 1:4]` is correct but takes minutes; this is under
   investigation.
