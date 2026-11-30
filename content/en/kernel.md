@@ -9,7 +9,7 @@ v0.28.0, with soft scope, julia's `MethodError` text, `Get`, `Set`, `Has`,
 `TypeOf`, a `Reset` that stops the tasks and timers cells started, an empty
 `catch_backtrace()` (v0.23.0) and a Base image that carries the inference of a
 `Float64` matrix display (v0.24.0), and LU and Cholesky through go-blas
-(v0.25.0), and the bodies of `@generated` functions (v0.26.0), and a closed VM that releases its image (v0.27.0), and `Get` and `Set` of `[]int64` without boxing (v0.28.0).** This page
+(v0.25.0), and the bodies of `@generated` functions (v0.26.0), and a closed VM that releases its image (v0.27.0), and `Get` and `Set` of `[]int64` without boxing (v0.28.0), and `uppercase` and `lowercase` of a string in Go (v0.29.0).** This page
 is the usage of the package `interp` for a notebook: how a VM starts in about a
 second instead of building Base for 13 minutes, and how a cell runs on it. The
 README of the repository holds the same flow in brief.
