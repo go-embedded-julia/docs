@@ -4,10 +4,10 @@ linkTitle: "Home"
 type: docs
 cascade:
   type: docs
-description: "A pure-Go, embeddable Julia interpreter, in development: v0.28.0 has M0 (oracle harness), M1 (parser), M2 (lowering) and M3 (runtime) done, julia 1.12.6's real Base and seven stdlibs loaded from a pinned prebuilt image, BLAS through go-blas in place on a typed Float64 store (level 3 included), and a Kernel that runs notebook cells with Go values in and out and resets to its starting state without reloading."
+description: "A pure-Go, embeddable Julia interpreter, in development: v0.29.0 has M0 (oracle harness), M1 (parser), M2 (lowering) and M3 (runtime) done, julia 1.12.6's real Base and seven stdlibs loaded from a pinned prebuilt image, BLAS through go-blas in place on a typed Float64 store (level 3 included), and a Kernel that runs notebook cells with Go values in and out and resets to its starting state without reloading."
 ---
 
-**go-embedded-julia is in development. The current release is [v0.28.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.28.0):
+**go-embedded-julia is in development. The current release is [v0.29.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.29.0):
 the interpreter runs julia 1.12.6's real Base and its seven stdlibs, a VM loads
 them from a prebuilt system image pinned by its SHA-256, and a `Kernel` runs
 notebook cells with the REPL's soft scope, julia's own error texts, budgets,
@@ -37,8 +37,16 @@ slices instead of boxed values: the `Float32` BLAS shims and the LAPACK `ipiv`
 work on them in place, `Kernel.Get` and `Set` of `[]int64` no longer box, and
 `dgetrf` of a 1024 by 1024 matrix through the shim makes 8 allocations more
 than a direct call (788 before); `Int8`, `Int16`, `UInt16`, `UInt32`, `UInt64`
-and `Bool` memories are still boxed. The Base image is 25,819,568 bytes (76,019
-more than v0.27.0's: `Memory` gained fields, so the image format changed).** Milestone M3 (the runtime) was
+and `Bool` memories are still boxed. Since v0.29.0 `uppercase` and `lowercase`
+of a `String` or `SubString{String}` run as Go stand-ins over the case maps of
+the Go utf8proc port, instead of julia's `map(f, s)` interpreted (about 600
+interpreter calls per character): for 66 000 characters `uppercase` takes 0.80 ms
+(22.8 s before; julia 0.24 ms) and `lowercase` 0.98 ms (19.7 s before; julia
+0.22 ms), measured under load, so indicative. The results are byte-identical to
+julia 1.12.6 on more than 2500 golden strings, and malformed UTF-8 falls back to
+julia's own code; `normalize` was already 17 to 21 ms for 660 000 characters
+(julia 9 to 10 ms). The Base image is 25,819,568 bytes, the size of v0.28.0's
+(76,019 more than v0.27.0's, because `Memory` gained fields in v0.28.0).** Milestone M3 (the runtime) was
 completed by [v0.13.0](https://github.com/go-embedded-julia/julia/releases/tag/v0.13.0)
 (2026-11-14); the image is v0.14.0 and the `Kernel` v0.15.0, see [Kernel]({{< relref "kernel" >}}). It follows milestone M0 (the oracle
 harness, against julia 1.12.6), milestone M1 (the parser): a Go port of
@@ -73,7 +81,7 @@ package `interp`, a port of julia 1.12.6's `src/interpreter.c` (v0.6.0 to v0.12.
 `struct` and `abstract type` definitions, methods with `where` clauses, macro
 expansion, `boot.jl`, arrays). The details are in [Architecture]({{< relref "architecture" >}}).
 
-**Known limits of v0.28.0:**
+**Known limits of v0.29.0:**
 
 - `[@async i^2 for i in 1:4]` is correct but takes minutes; this is under
   investigation.
